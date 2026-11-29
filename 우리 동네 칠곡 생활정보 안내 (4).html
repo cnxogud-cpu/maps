@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 동네 칠곡 생활정보 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-soft-green: #EDF8F1;
+      --bg-sky: #EAF5FC;
+      --surface: #FFFFFF;
+      --surface-warm: #FFF9EC;
+      --border: #D7E5DC;
+      --text-main: #1F2937;
+      --text-sub: #4B5563;
+
+      --cat-med: #E95D88;
+      --cat-med-bg: #FFF0F5;
+      --cat-med-border: #F8BDD0;
+
+      --cat-trans: #2575D8;
+      --cat-trans-bg: #EEF6FF;
+      --cat-trans-border: #B8D7FA;
+
+      --cat-shop: #D4930A;
+      --cat-shop-bg: #FFF9E3;
+      --cat-shop-border: #F5DC8B;
+
+      --cat-edu: #7E57C2;
+      --cat-edu-bg: #F5F0FF;
+      --cat-edu-border: #D4C2F7;
+
+      --cat-hol: #E05A2B;
+      --cat-hol-bg: #FFF3ED;
+      --cat-hol-border: #F8C4AE;
+
+      --cat-conv: #1F8A70;
+      --cat-conv-bg: #ECF9F5;
+      --cat-conv-border: #ADE2D4;
+
+      --font-scale: 1;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-soft: 0 8px 24px rgba(31, 41, 55, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--bg-soft-green) 0%, var(--bg-cream) 38%, var(--bg-sky) 100%);
+      color: var(--text-main);
+      font-size: calc(18px * var(--font-scale));
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      transform: translateY(-1px);
+      background: #F4FBF6;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+    }
+
+    .font-label {
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+      color: var(--text-sub);
+      padding-left: 6px;
+    }
+
+    .font-btn {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 999px;
+      background: #EEF4F0;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .font-btn.active {
+      background: #2E7D5B;
+      color: #FFFFFF;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 3px solid #CFE8D8;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    .hero-deco {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .deco-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-warm);
+      border: 1.5px solid #F2DFAC;
+      color: #6B4E08;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: calc(34px * var(--font-scale));
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #163A2B;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 8px;
+      font-size: calc(22px * var(--font-scale));
+      font-weight: 700;
+      color: #256D85;
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: calc(19px * var(--font-scale));
+      color: var(--text-sub);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 680px) {
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cat-big-btn {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      text-align: left;
+      padding: 22px 22px;
+      border-radius: var(--radius-lg);
+      border: 3px solid transparent;
+      background: var(--surface);
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      font-family: inherit;
+    }
+
+    .cat-big-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(31, 41, 55, 0.1);
+    }
+
+    .cat-big-btn.med { background: var(--cat-med-bg); border-color: var(--cat-med-border); }
+    .cat-big-btn.trans { background: var(--cat-trans-bg); border-color: var(--cat-trans-border); }
+    .cat-big-btn.shop { background: var(--cat-shop-bg); border-color: var(--cat-shop-border); }
+    .cat-big-btn.edu { background: var(--cat-edu-bg); border-color: var(--cat-edu-border); }
+    .cat-big-btn.hol { background: var(--cat-hol-bg); border-color: var(--cat-hol-border); }
+    .cat-big-btn.conv { background: var(--cat-conv-bg); border-color: var(--cat-conv-border); }
+
+    .cat-big-btn.selected {
+      outline: 4px solid #1F2937;
+    }
+
+    .cat-icon-box {
+      flex-shrink: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .cat-btn-text h2 {
+      margin: 0 0 4px;
+      font-size: calc(25px * var(--font-scale));
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cat-btn-text p {
+      margin: 0;
+      font-size: calc(17px * var(--font-scale));
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .map-section {
+      background: var(--surface);
+      border: 3px solid #C8E2F4;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: calc(24px * var(--font-scale));
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .illust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: calc(15px * var(--font-scale));
+      color: #2B4C3B;
+      background: #F3FAF5;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1.5px dashed #A9D5BA;
+    }
+
+    .map-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .map-filter-chip {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-filter-chip.active {
+      background: #1F2937;
+      color: #FFFFFF;
+      border-color: #1F2937;
+    }
+
+    #chilgok-map {
+      width: 100%;
+      height: 440px;
+      border-radius: var(--radius-md);
+      border: 2px solid #BFD9EC;
+      z-index: 1;
+    }
+
+    @media (max-width: 680px) {
+      #chilgok-map {
+        height: 350px;
+      }
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px solid #EEF2F6;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .line-sample {
+      width: 22px;
+      height: 5px;
+      border-radius: 4px;
+      background: #2575D8;
+      display: inline-block;
+    }
+
+    .detail-section {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .detail-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .detail-banner.med { background: var(--cat-med-bg); border: 2px solid var(--cat-med-border); }
+    .detail-banner.trans { background: var(--cat-trans-bg); border: 2px solid var(--cat-trans-border); }
+    .detail-banner.shop { background: var(--cat-shop-bg); border: 2px solid var(--cat-shop-border); }
+    .detail-banner.edu { background: var(--cat-edu-bg); border: 2px solid var(--cat-edu-border); }
+    .detail-banner.hol { background: var(--cat-hol-bg); border: 2px solid var(--cat-hol-border); }
+    .detail-banner.conv { background: var(--cat-conv-bg); border: 2px solid var(--cat-conv-border); }
+
+    .detail-banner h3 {
+      margin: 0;
+      font-size: calc(25px * var(--font-scale));
+      font-weight: 800;
+    }
+
+    .holiday-guide-box {
+      background: #FFF7F3;
+      border: 2px solid #F6C3AC;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .med-guide-box {
+      background: #FFF4F8;
+      border: 2px solid #F6C1D3;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .med-guide-title {
+      margin: 0 0 8px;
+      font-size: calc(20px * var(--font-scale));
+      font-weight: 800;
+      color: #9D174D;
+    }
+
+    .med-guide-desc {
+      margin: 0 0 12px;
+      font-size: calc(16px * var(--font-scale));
+      color: #374151;
+    }
+
+    .med-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-pharm114 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: #BE185D;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+    }
+
+    .btn-pharm114:hover {
+      background: #9D174D;
+    }
+
+    .btn-e-gen {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid #F4A3C0;
+      background: #FFFFFF;
+      color: #9D174D;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+    }
+
+    .btn-e-gen:hover {
+      background: #FFE8F0;
+    }
+
+    .holiday-guide-title {
+      margin: 0 0 12px;
+      font-size: calc(20px * var(--font-scale));
+      font-weight: 800;
+      color: #9A3412;
+    }
+
+    .holiday-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .holiday-guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .holiday-guide-card {
+      background: #FFFFFF;
+      border: 1.5px solid #F3D1C1;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .holiday-guide-card h4 {
+      margin: 0 0 6px;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 800;
+      color: #7C2D12;
+    }
+
+    .holiday-guide-card p {
+      margin: 0;
+      font-size: calc(16px * var(--font-scale));
+      color: #374151;
+    }
+
+    .emergency-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emergency-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid #F5B89E;
+      color: #7C2D12;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      border: 2.5px solid #B8CFC2;
+      background: #FAFDFB;
+      font-family: inherit;
+      font-size: calc(19px * var(--font-scale));
+      color: var(--text-main);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #2E7D5B;
+      background: #FFFFFF;
+    }
+
+    .subcat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subcat-btn {
+      min-height: 46px;
+      padding: 8px 18px;
+      border-radius: 14px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subcat-btn.active {
+      background: #2E7D5B;
+      color: #FFFFFF;
+      border-color: #2E7D5B;
+    }
+
+    .place-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .place-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .place-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 2px solid #E2E8F0;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .place-card.highlighted {
+      border-color: #1F2937;
+      background: #FFFDF4;
+      box-shadow: 0 0 0 3px rgba(212, 147, 10, 0.25);
+    }
+
+    .place-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .badge-med { background: var(--cat-med-bg); color: #B82E5B; border: 1px solid var(--cat-med-border); }
+    .badge-trans { background: var(--cat-trans-bg); color: #1955A6; border: 1px solid var(--cat-trans-border); }
+    .badge-shop { background: var(--cat-shop-bg); color: #966600; border: 1px solid var(--cat-shop-border); }
+    .badge-edu { background: var(--cat-edu-bg); color: #583599; border: 1px solid var(--cat-edu-border); }
+    .badge-hol { background: var(--cat-hol-bg); color: #B53D12; border: 1px solid var(--cat-hol-border); }
+    .badge-conv { background: var(--cat-conv-bg); color: #146350; border: 1px solid var(--cat-conv-border); }
+
+    .place-name {
+      margin: 0;
+      font-size: calc(21px * var(--font-scale));
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .place-addr {
+      margin: 6px 0 0;
+      font-size: calc(16px * var(--font-scale));
+      color: var(--text-sub);
+    }
+
+    .place-holiday-tag {
+      margin: 8px 0 0;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      color: #9A3412;
+      background: #FFF5EE;
+      border: 1.5px solid #F7C9B3;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .place-meta-list {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #FDF7F9;
+      border: 1.5px solid #F5D5E0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: calc(15.5px * var(--font-scale));
+      color: #1F2937;
+    }
+
+    .place-meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.45;
+    }
+
+    .place-meta-label {
+      flex-shrink: 0;
+      font-weight: 800;
+      color: #9D174D;
+    }
+
+    .place-desc {
+      margin: 8px 0 0;
+      font-size: calc(17px * var(--font-scale));
+      color: #2D3748;
+      background: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .place-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-map-focus {
+      flex: 1 1 130px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-map-focus:hover {
+      background: #F1F5F9;
+    }
+
+    .btn-naver {
+      flex: 1.3 1 170px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: none;
+      background: #03C75A;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-naver:hover {
+      background: #02B150;
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      background: #F9FAFB;
+      border-radius: 16px;
+      font-size: calc(19px * var(--font-scale));
+      color: var(--text-sub);
+    }
+
+    .notice-footer {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--surface-warm);
+      border: 1.5px solid #EFE0B6;
+      font-size: calc(15px * var(--font-scale));
+      color: #5C4918;
+    }
+
+    .leaflet-popup-content {
+      font-family: 'Noto Sans KR', sans-serif !important;
+      font-size: 15px !important;
+      line-height: 1.45 !important;
+      margin: 12px 14px !important;
+    }
+    .popup-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .popup-sub {
+      color: #4B5563;
+      margin-bottom: 8px;
+    }
+    .popup-link {
+      display: inline-block;
+      background: #03C75A;
+      color: #FFFFFF !important;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <button type="button" class="btn-pill" id="homeBtn" onclick="resetToHome()">
+        🏠 첫 화면으로 돌아가기
+      </button>
+
+      <div class="font-controls" role="group" aria-label="글씨 크기 선택">
+        <span class="font-label">글씨 크기</span>
+        <button type="button" class="font-btn active" data-scale="1" onclick="setFontScale(1, this)">보통</button>
+        <button type="button" class="font-btn" data-scale="1.15" onclick="setFontScale(1.15, this)">크게</button>
+        <button type="button" class="font-btn" data-scale="1.3" onclick="setFontScale(1.3, this)">아주 크게</button>
+      </div>
+    </div>
+
+    <header class="hero-card">
+      <div class="hero-deco" aria-hidden="true">
+        <span class="deco-chip">🌿 칠곡 1·2·3지구 안내</span>
+        <span class="deco-chip">🏥 병원 · 교통 · 장보기 · 휴일</span>
+        <span class="deco-chip">😊 큰 글씨 간편 보기</span>
+      </div>
+      <h1 class="hero-title">우리 동네 칠곡 생활정보 안내</h1>
+      <p class="hero-subtitle">처음 방문해도 걱정 없어요!</p>
+      <p class="hero-desc">병원부터 교통, 쇼핑, 도서관·백화점 휴일과 생활편의까지 한눈에 확인하세요.</p>
+    </header>
+
+    <section aria-label="주요 카테고리 선택">
+      <div class="category-grid">
+        <button type="button" class="cat-big-btn med selected" id="catBtn-med" onclick="selectCategory('med', true)">
+          <div class="cat-icon-box" aria-hidden="true">🏥</div>
+          <div class="cat-btn-text">
+            <h2>① 병원 · 약국</h2>
+            <p>종합병원, 의원, 약국 위치 확인</p>
+          </div>
+        </button>
+
+        <button type="button" class="cat-big-btn trans" id="catBtn-trans" onclick="selectCategory('trans', true)">
+          <div class="cat-icon-box" aria-hidden="true">🚇</div>
+          <div class="cat-btn-text">
+            <h2>② 지하철 · 버스정류장</h2>
+            <p>도시철도 3호선 역과 주요 정류장</p>
+          </div>
+        </button>
+
+        <button type="button" class="cat-big-btn shop" id="catBtn-shop" onclick="selectCategory('shop', true)">
+          <div class="cat-icon-box" aria-hidden="true">🛒</div>
+          <div class="cat-btn-text">
+            <h2>③ 백화점 · 시장</h2>
+            <p>쇼핑몰, 대형마트, 전통시장 및 휴무 안내</p>
+          </div>
+        </button>
+
+        <button type="button" class="cat-big-btn edu" id="catBtn-edu" onclick="selectCategory('edu', true)">
+          <div class="cat-icon-box" aria-hidden="true">🏫</div>
+          <div class="cat-btn-text">
+            <h2>④ 학교</h2>
+            <p>초등학교, 중학교, 고등학교, 대학교</p>
+          </div>
+        </button>
+
+        <button type="button" class="cat-big-btn hol" id="catBtn-hol" onclick="selectCategory('hol', true)">
+          <div class="cat-icon-box" aria-hidden="true">🗓️</div>
+          <div class="cat-btn-text">
+            <h2>⑤ 휴일 · 응급 이용</h2>
+            <p>도서관·백화점 휴일, 응급실, 휴일약국</p>
+          </div>
+        </button>
+
+        <button type="button" class="cat-big-btn conv" id="catBtn-conv" onclick="selectCategory('conv', true)">
+          <div class="cat-icon-box" aria-hidden="true">🧭</div>
+          <div class="cat-btn-text">
+            <h2>⑥ 생활편의 시설</h2>
+            <p>공중화장실, 행정복지센터, 우체국, 공원</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="map-section" id="mapSection" aria-label="칠곡 지역 지도">
+      <div class="section-head">
+        <h2 class="section-title">🗺️ 칠곡 1·2·3지구 실제 도로 지도</h2>
+        <div class="illust-strip" aria-hidden="true">
+          <span>🌳 팔거천 산책길</span>
+          <span>🏥 병원·응급</span>
+          <span>📚 도서관·백화점 휴무</span>
+          <span>🚻 생활편의</span>
+        </div>
+      </div>
+
+      <div class="map-filter-bar" role="group" aria-label="지도 표시 카테고리 필터">
+        <button type="button" class="map-filter-chip active" data-mapfilter="all" onclick="setMapFilter('all', this)">전체 보기</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="med" onclick="setMapFilter('med', this)">💗 병원 · 약국</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="trans" onclick="setMapFilter('trans', this)">💙 지하철 · 버스</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="shop" onclick="setMapFilter('shop', this)">💛 백화점 · 시장</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="edu" onclick="setMapFilter('edu', this)">💜 학교</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="hol" onclick="setMapFilter('hol', this)">🧡 휴일 · 응급</button>
+        <button type="button" class="map-filter-chip" data-mapfilter="conv" onclick="setMapFilter('conv', this)">💚 생활편의</button>
+      </div>
+
+      <div id="chilgok-map"></div>
+
+      <div class="map-legend">
+        <span class="legend-item"><span class="dot" style="background:#E95D88;"></span> 병원 · 약국</span>
+        <span class="legend-item"><span class="dot" style="background:#2575D8;"></span> 지하철 · 버스정류장</span>
+        <span class="legend-item"><span class="dot" style="background:#D4930A;"></span> 백화점 · 시장</span>
+        <span class="legend-item"><span class="dot" style="background:#7E57C2;"></span> 학교</span>
+        <span class="legend-item"><span class="dot" style="background:#E05A2B;"></span> 휴일 · 응급 이용</span>
+        <span class="legend-item"><span class="dot" style="background:#1F8A70;"></span> 생활편의 시설</span>
+        <span class="legend-item"><span class="line-sample"></span> 대구 도시철도 3호선 기준 연결선</span>
+      </div>
+    </section>
+
+    <section class="detail-section" id="detailSection" aria-label="카테고리별 상세 시설 목록">
+      <div class="detail-banner med" id="detailBanner">
+        <h3 id="detailTitle">🏥 ① 병원 · 약국 안내</h3>
+        <span id="detailCount" style="font-weight:700;">총 0곳</span>
+      </div>
+
+      <div class="med-guide-box" id="medGuideBox">
+        <h4 class="med-guide-title">🩺 칠곡 1·2·3지구 병원 · 약국 이용 도우미</h4>
+        <p class="med-guide-desc">
+          종합병원·보건지소와 역세권 의원·약국 권역을 동네별로 정리했습니다. 일요일·공휴일 문 연 곳이나 개별 의원 전화번호는 아래 공식 안내에서 바로 확인하실 수 있습니다.
+        </p>
+        <div class="med-quick-links">
+          <a class="btn-pharm114" href="https://www.pharm114.or.kr/" target="_blank" rel="noopener noreferrer">
+            💊 휴일지킴이약국(pharm114) 조회
+          </a>
+          <a class="btn-e-gen" href="https://www.e-gen.or.kr/egen/search_hospital.do" target="_blank" rel="noopener noreferrer">
+            🏥 응급의료포털(E-Gen) 문 연 병원·약국 찾기
+          </a>
+        </div>
+      </div>
+
+      <div class="holiday-guide-box" id="holidayGuideBox" style="display:none;">
+        <h4 class="holiday-guide-title">📌 도서관 · 백화점 휴무일 한눈에 보기</h4>
+        <div class="holiday-guide-grid">
+          <div class="holiday-guide-card">
+            <h4>📚 북구·칠곡 공립도서관 휴관일</h4>
+            <p>매주 <strong>월요일</strong> 및 <strong>법정공휴일</strong> 휴관 (토·일요일은 09:00~17:00 정상 운영)</p>
+          </div>
+          <div class="holiday-guide-card">
+            <h4>🏬 백화점 · 대형마트 휴무일</h4>
+            <p>대형마트는 매월 <strong>둘째·넷째 일요일</strong>(또는 지자체 지정 월요일) 의무휴업, 백화점·아울렛은 <strong>월 1회 정기휴점</strong> 및 설·추석 당일 휴점</p>
+          </div>
+        </div>
+        <div class="emergency-chips">
+          <span class="emergency-chip">🚑 응급실·구급차: 국번없이 119</span>
+          <span class="emergency-chip">☎️ 휴일 병원·약국 안내: 129</span>
+          <span class="emergency-chip">💊 휴일지킴이약국: pharm114.or.kr</span>
+        </div>
+      </div>
+
+      <div class="search-box-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="찾으시는 이름, 진료과목, 동네(예: 칠곡경대병원, 내과, 정형외과, 문전약국, 동천역)를 입력하세요"
+          oninput="renderPlaces()"
+        />
+      </div>
+
+      <div class="subcat-tabs" id="subcatTabs" role="group" aria-label="세부 구분"></div>
+
+      <div class="place-list" id="placeList"></div>
+
+      <div class="notice-footer">
+        ※ 확인된 공식 위치와 주소 기준으로 안내하며, 공휴일·정기휴무일 및 운영시간은 방문 전 네이버 지도 또는 해당 기관 안내를 함께 확인해 주세요.
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const PLACES = [
+      // ① 병원 · 약국 (칠곡 1·2·3지구 상세 정보)
+      {
+        id: 'med-1',
+        cat: 'med',
+        subcat: '종합병원·응급',
+        name: '칠곡경북대학교병원',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 호국로 807',
+        departments: '상급종합병원 · 권역응급의료센터 · 내과계·외과계·소아청소년과·산부인과·정형외과·신경과·응급의학과·암센터 등',
+        hours: '외래 평일 08:30~17:30 · 권역응급의료센터 24시간 연중무휴',
+        nearbyStation: '도시철도 3호선 칠곡경대병원역 도보 약 3분 · 호국로 시내버스 정류장 바로 앞',
+        holiday: '응급실 연중무휴 24시간 운영 (일반 외래 토·일·공휴일 휴진)',
+        desc: '대구 북구·칠곡 권역의 대표적인 상급종합병원으로 중증·응급 진료 및 전문 외래 진료를 제공합니다.',
+        lat: 35.9598,
+        lng: 128.5665
+      },
+      {
+        id: 'med-2',
+        cat: 'med',
+        subcat: '종합병원·응급',
+        name: '대구가톨릭대학교 칠곡가톨릭병원',
+        area: '칠곡1지구 (관음동)',
+        address: '대구광역시 북구 칠곡중앙대로 540',
+        departments: '종합병원 · 지역응급의료기관 · 내과·외과·정형외과·신경외과·소아청소년과·가정의학과·건강증진센터 등',
+        hours: '외래 평일 08:30~17:30 · 토요일 오전 외래 · 응급실 24시간 운영',
+        nearbyStation: '칠곡중앙대로 간선버스 정류장 바로 앞 · 3호선 칠곡운암역·구암역 연계 버스 이용 편리',
+        holiday: '응급실 연중무휴 24시간 운영 (일요일·공휴일 일반 외래 휴진)',
+        desc: '칠곡1·2지구 생활권에서 접근하기 좋은 종합병원으로 24시간 응급실과 건강검진센터를 운영합니다.',
+        lat: 35.9367,
+        lng: 128.5558
+      },
+      {
+        id: 'med-3',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '대구광역시 북구보건소 강북보건지소',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 팔거천동로 220 일대',
+        departments: '공공보건기관 · 예방접종·모자보건·만성질환 관리·건강검진·물리치료·금연클리닉 등',
+        hours: '평일 09:00~18:00 (점심시간 12:00~13:00)',
+        nearbyStation: '도시철도 3호선 팔거역 인근 · 동천동 생활권 도보 접근 가능',
+        holiday: '토·일요일 및 법정공휴일 휴무',
+        desc: '칠곡 강북권 주민의 만성질환 예방관리, 예방접종, 재활·보건사업을 전담하는 공공보건기관입니다.',
+        lat: 35.9453,
+        lng: 128.5594
+      },
+      {
+        id: 'med-4',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '동천동 보건지소',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 동천로 134',
+        departments: '공공보건시설 · 기본 진료·건강상담·혈압/혈당 기초검사·예방접종 안내',
+        hours: '평일 09:00~18:00 (점심시간 12:00~13:00)',
+        nearbyStation: '도시철도 3호선 동천역 도보 약 4분 · 동천동 행정복지센터 인접',
+        holiday: '토·일요일 및 법정공휴일 휴무',
+        desc: '동천동 중심 생활권에서 어르신과 지역 주민이 가까운 거리에서 기초 건강상담을 받을 수 있습니다.',
+        lat: 35.9438,
+        lng: 128.5566
+      },
+      {
+        id: 'med-5',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '태전1동 보건지소',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 학정로 240',
+        departments: '공공보건시설 · 어르신 만성질환 상담·기초 건강관리·보건사업 지원',
+        hours: '평일 09:00~18:00 (점심시간 12:00~13:00)',
+        nearbyStation: '학정로 시내버스 정류장 인근 · 태전1동 행정복지센터 인접',
+        holiday: '토·일요일 및 법정공휴일 휴무',
+        desc: '칠곡1지구 태전동 주민들의 혈압·당뇨 관리 및 건강생활 상담을 지원하는 보건지소입니다.',
+        lat: 35.9254,
+        lng: 128.5468
+      },
+      {
+        id: 'med-6',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '칠곡운암역·구암로 메디컬빌딩 의원권',
+        area: '칠곡2·3지구 경계 (읍내동)',
+        address: '대구광역시 북구 구암로 59 일대',
+        departments: '1차 의원 밀집권 · 내과·이비인후과·정형외과·피부과·치과·안과·소아청소년과',
+        hours: '의원별 평일 09:00~18:30 · 토요일 09:00~13:00 내외 (기관별 상이)',
+        nearbyStation: '도시철도 3호선 칠곡운암역 도보 1~3분 · 구암로 환승 버스정류장 인접',
+        holiday: '일요일·공휴일 대부분 휴진 (일부 의원 토요일 오후 진료)',
+        desc: '칠곡운암역 사거리 메디컬빌딩 상가에 주요 진료과목 의원이 집중되어 한곳에서 여러 과목 진료가 편리합니다.',
+        lat: 35.9348,
+        lng: 128.5538
+      },
+      {
+        id: 'med-7',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '동천역·팔거천동로 의원 밀집권',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 동천로 146 일대',
+        departments: '생활밀착 외래 의원권 · 내과·가정의학과·소아청소년과·치과·한의원',
+        hours: '의원별 평일 09:00~18:30 · 토요일 오전 진료 (기관별 상이)',
+        nearbyStation: '도시철도 3호선 동천역 출구 인근 · 동천로 버스정류장 도보 2분',
+        holiday: '일요일·공휴일 대부분 휴진 (방문 전 네이버 플레이스 진료시간 확인 권장)',
+        desc: '동천역과 팔거천 사이 중심 상권에 내과·소아과·치과·한의원이 고루 분포해 가족 단위 이용이 편리합니다.',
+        lat: 35.9416,
+        lng: 128.5567
+      },
+      {
+        id: 'med-8',
+        cat: 'med',
+        subcat: '보건기관·의원권',
+        name: '태전역·칠곡중앙대로 의원권',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 태전로 106 일대',
+        departments: '1차 의원권 · 내과·정형외과·치과·한의원·건강검진 의원',
+        hours: '의원별 평일 09:00~18:00 · 토요일 오전 진료 (기관별 상이)',
+        nearbyStation: '도시철도 3호선 태전역 도보 약 2분 · 태전로 버스정류장 인근',
+        holiday: '일요일·공휴일 대부분 휴진',
+        desc: '칠곡1지구 태전동 주거지역 주민들이 도보로 쉽게 방문할 수 있는 생활권 의원 밀집 구역입니다.',
+        lat: 35.9186,
+        lng: 128.5469
+      },
+      {
+        id: 'med-9',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '칠곡경대병원 앞 문전약국권 (호국로)',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 호국로 807 맞은편 일대',
+        departments: '대학병원 외래 처방전 전문 조제 · 일반의약품 · 의료기기·보호대 상담',
+        hours: '평일 08:30~18:30 기준 (일부 약국 야간·주말 교대 운영)',
+        nearbyStation: '도시철도 3호선 칠곡경대병원역 바로 인근 · 병원 정문 건너편',
+        holiday: '일요일·공휴일은 교대 당번 운영 (휴일지킴이약국 조회 권장)',
+        desc: '칠곡경북대학교병원 정문 맞은편에 다수의 문전약국이 모여 있어 전문의약품 처방 조제가 신속합니다.',
+        lat: 35.9582,
+        lng: 128.5656
+      },
+      {
+        id: 'med-10',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '칠곡가톨릭병원 앞 문전약국권 (칠곡중앙대로)',
+        area: '칠곡1지구 (관음동)',
+        address: '대구광역시 북구 칠곡중앙대로 540 인근',
+        departments: '종합병원 처방전 조제 · 일반의약품 · 상비약 · 건강기능식품 상담',
+        hours: '평일 08:30~18:30 · 토요일 오후까지 운영 약국 포함 (약국별 상이)',
+        nearbyStation: '칠곡중앙대로 칠곡가톨릭병원 버스정류장 인접',
+        holiday: '일요일·공휴일 일부 당번 약국 운영 (방문 전 전화 확인 권장)',
+        desc: '칠곡가톨릭병원 외래 및 응급실 인근에 위치해 처방약 조제와 상비약 구매가 편리한 약국 권역입니다.',
+        lat: 35.9362,
+        lng: 128.5554
+      },
+      {
+        id: 'med-11',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '칠곡운암역·구암로 약국거리',
+        area: '칠곡2·3지구 (읍내동)',
+        address: '대구광역시 북구 구암로 59 일대',
+        departments: '메디컬빌딩 처방전 조제 · 일반의약품 · 상비약 · 휴일지킴이 당번약국권',
+        hours: '평일 09:00~19:30 · 토요일 오후 운영 약국 다수',
+        nearbyStation: '도시철도 3호선 칠곡운암역 출구 인근 · 구암로 버스정류장 바로 앞',
+        holiday: '일요일·공휴일 당번(휴일지킴이) 약국 운영 빈도가 높은 칠곡 중심 상권',
+        desc: '역세권 메디컬빌딩 1층마다 약국이 자리해 평일은 물론 주말·공휴일에도 문 연 약국을 찾기 수월합니다.',
+        lat: 35.9346,
+        lng: 128.5535
+      },
+      {
+        id: 'med-12',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '동천역·홈플러스 칠곡점 인근 약국권',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 동천로 125~146 일대',
+        departments: '생활권 처방조제 · 일반의약품 · 상비약 · 마트 연계 편의 약국',
+        hours: '평일 09:00~19:00 · 토요일 운영 (마트 내 입점 약국은 마트 영업시간 연계)',
+        nearbyStation: '도시철도 3호선 동천역 도보 1~3분 · 홈플러스 대구칠곡점 인접',
+        holiday: '마트 내 입점 약국은 대형마트 의무휴업일 휴무, 로드샵 약국은 약국별 상이',
+        desc: '장보기와 대중교통 이용 동선에서 일반의약품·상비약과 처방 조제를 함께 해결할 수 있는 약국 권역입니다.',
+        lat: 35.9404,
+        lng: 128.5548
+      },
+      {
+        id: 'med-13',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '팔거역·학정역 역세권 약국권',
+        area: '칠곡3지구 (동천동·학정동)',
+        address: '대구광역시 북구 팔거천동로 204 / 학정로 498 일대',
+        departments: '아파트 단지 생활권 처방조제 · 상비약 · 어린이·어르신 복약상담',
+        hours: '평일 09:00~18:30 · 토요일 오전~오후 운영 (약국별 상이)',
+        nearbyStation: '도시철도 3호선 팔거역·학정역 출구 인근',
+        holiday: '일요일·공휴일 휴무 약국 다수 (휴일지킴이약국 조회 권장)',
+        desc: '칠곡3지구 대단지 아파트와 3호선 역 출구 근처에 위치해 퇴근길·하교길 방문이 편리합니다.',
+        lat: 35.9472,
+        lng: 128.5605
+      },
+      {
+        id: 'med-14',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '구암역·칠곡시장 인근 약국권',
+        area: '칠곡2지구 (읍내동·구암동)',
+        address: '대구광역시 북구 칠곡중앙대로 375 / 동천로24길 33 일대',
+        departments: '전통시장·역세권 처방조제 · 일반의약품 · 파스·상비약 복약지도',
+        hours: '평일 09:00~18:30 · 토요일 오전 운영 (약국별 상이)',
+        nearbyStation: '도시철도 3호선 구암역 인근 · 칠곡시장 도보 생활권',
+        holiday: '일요일·공휴일 일부 약국 휴무',
+        desc: '칠곡시장과 구암역을 이용하는 어르신들이 친절한 복약 상담과 함께 이용하기 좋은 약국 권역입니다.',
+        lat: 35.9315,
+        lng: 128.5536
+      },
+      {
+        id: 'med-15',
+        cat: 'med',
+        subcat: '약국·문전약국권',
+        name: '태전역·태전중앙시장 인근 약국권',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 태전로 106 / 매전로 55 일대',
+        departments: '칠곡1지구 처방조제 · 일반의약품 · 상비약 구매',
+        hours: '평일 09:00~18:30 · 토요일 오전 운영 (약국별 상이)',
+        nearbyStation: '도시철도 3호선 태전역 도보 2분 · 태전중앙시장 인접',
+        holiday: '일요일·공휴일 휴무 약국 다수 (휴일지킴이약국 조회 권장)',
+        desc: '태전역과 태전중앙시장 주변 주거지에서 가까이 이용할 수 있는 칠곡1지구 대표 약국 권역입니다.',
+        lat: 35.9188,
+        lng: 128.5452
+      },
+
+      // ② 지하철 · 버스정류장
+      {
+        id: 'trans-1',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '칠곡경대병원역 (도시철도 3호선)',
+        area: '칠곡3지구 북측 (학정동)',
+        address: '대구광역시 북구 호국로 795',
+        desc: '도시철도 3호선 북쪽 종착역으로 칠곡경북대학교병원과 가깝습니다.',
+        lat: 35.9577,
+        lng: 128.5655
+      },
+      {
+        id: 'trans-2',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '학정역 (도시철도 3호선)',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 학정로 498',
+        desc: '학정동과 칠곡3지구 주거지역에서 이용하는 도시철도 3호선 역입니다.',
+        lat: 35.9498,
+        lng: 128.5625
+      },
+      {
+        id: 'trans-3',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '팔거역 (도시철도 3호선)',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 팔거천동로 204',
+        desc: '팔거천 인근에 위치한 도시철도 3호선 역입니다.',
+        lat: 35.9448,
+        lng: 128.5588
+      },
+      {
+        id: 'trans-4',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '동천역 (도시철도 3호선)',
+        area: '칠곡3지구 중심 (동천동)',
+        address: '대구광역시 북구 동천로 146',
+        desc: '칠곡3지구 중심 생활권 및 동천동과 연결되는 도시철도 3호선 역입니다.',
+        lat: 35.9412,
+        lng: 128.5564
+      },
+      {
+        id: 'trans-5',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '칠곡운암역 (도시철도 3호선)',
+        area: '칠곡2·3지구 경계 (읍내동)',
+        address: '대구광역시 북구 구암로 59',
+        desc: '칠곡 중심상권 및 주요 버스 환승이 이루어지는 도시철도 3호선 역입니다.',
+        lat: 35.9344,
+        lng: 128.5535
+      },
+      {
+        id: 'trans-6',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '구암역 (도시철도 3호선)',
+        area: '칠곡2지구 남측 (구암동)',
+        address: '대구광역시 북구 칠곡중앙대로 375',
+        desc: '칠곡2지구 남쪽과 북부 방면 이동 시 이용하는 도시철도 3호선 역입니다.',
+        lat: 35.9255,
+        lng: 128.5532
+      },
+      {
+        id: 'trans-7',
+        cat: 'trans',
+        subcat: '지하철역',
+        name: '태전역 (도시철도 3호선)',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 태전로 106',
+        desc: '태전동 및 칠곡1지구 생활권에서 이용하는 도시철도 3호선 역입니다.',
+        lat: 35.9182,
+        lng: 128.5466
+      },
+      {
+        id: 'trans-8',
+        cat: 'trans',
+        subcat: '버스정류장',
+        name: '칠곡운암역 건너 버스정류장',
+        area: '칠곡2·3지구 (읍내동)',
+        address: '대구광역시 북구 구암로 일대',
+        desc: '도시철도 3호선 칠곡운암역과 연계되는 주요 시내버스 정류장 권역입니다.',
+        lat: 35.9349,
+        lng: 128.5522
+      },
+      {
+        id: 'trans-9',
+        cat: 'trans',
+        subcat: '버스정류장',
+        name: '칠곡경대병원역 버스정류장',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 호국로 일대',
+        desc: '병원 방문객과 지역 주민이 자주 이용하는 호국로 선상 정류장 권역입니다.',
+        lat: 35.9571,
+        lng: 128.5646
+      },
+
+      // ③ 백화점 · 시장
+      {
+        id: 'shop-1',
+        cat: 'shop',
+        subcat: '전통시장',
+        name: '칠곡시장',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 동천로24길 33',
+        holiday: '점포별 휴무 상이 (오일장 4·9일장 운영)',
+        desc: '신선한 식재료, 반찬, 의류 등을 살 수 있는 칠곡 대표 전통시장입니다.',
+        lat: 35.9379,
+        lng: 128.5542
+      },
+      {
+        id: 'shop-2',
+        cat: 'shop',
+        subcat: '전통시장',
+        name: '태전중앙시장',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 매전로 55',
+        holiday: '점포별 휴무 상이 (일요일 일부 점포 휴무)',
+        desc: '칠곡1지구 태전동 주민들이 일상 장보기로 자주 찾는 전통시장입니다.',
+        lat: 35.9195,
+        lng: 128.5435
+      },
+      {
+        id: 'shop-3',
+        cat: 'shop',
+        subcat: '백화점·쇼핑시설',
+        name: '홈플러스 대구칠곡점',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 동천로 125',
+        holiday: '대구시 대형마트 의무휴업일(매월 둘째·넷째 주 지정일) 휴무',
+        desc: '식품·생활용품 쇼핑과 편의시설 이용이 편리한 칠곡 대표 대형마트입니다.',
+        lat: 35.9398,
+        lng: 128.5536
+      },
+      {
+        id: 'shop-4',
+        cat: 'shop',
+        subcat: '백화점·쇼핑시설',
+        name: 'NC아울렛 엑스코점(참고: 북구 쇼핑거점)',
+        area: '대구 북구 검단·산격 방면',
+        address: '대구광역시 북구 엑스코로 10',
+        holiday: '월 1회 정기휴점 및 설·추석 당일 휴점',
+        desc: '의류·잡화 쇼핑이 가능한 북구 지역 아울렛 쇼핑시설입니다.',
+        lat: 35.9198,
+        lng: 128.6064
+      },
+      {
+        id: 'shop-5',
+        cat: 'shop',
+        subcat: '백화점·쇼핑시설',
+        name: '롯데백화점 대구점(참고: 칠곡권 이용 백화점)',
+        area: '대구 북구 태평로 (대구역 연결)',
+        address: '대구광역시 북구 태평로 161',
+        holiday: '월 1회 정기휴점(주로 월요일) 및 설·추석 당일 휴점',
+        desc: '칠곡 지역에서 도시철도 3호선(달성공원역 환승) 또는 시내버스로 이동 가능한 북구 소재 백화점입니다.',
+        lat: 35.8760,
+        lng: 128.5960
+      },
+      {
+        id: 'shop-6',
+        cat: 'shop',
+        subcat: '백화점·쇼핑시설',
+        name: '이마트 칠성점(참고: 북구 대형마트)',
+        area: '대구 북구 침산로',
+        address: '대구광역시 북구 침산로 93',
+        holiday: '대구시 대형마트 의무휴업일(매월 둘째·넷째 주 지정일) 휴무',
+        desc: '북구 생활권에서 함께 이용하는 대형마트로 방문 전 의무휴업일을 확인하세요.',
+        lat: 35.8878,
+        lng: 128.5912
+      },
+
+      // ④ 학교
+      {
+        id: 'edu-1',
+        cat: 'edu',
+        subcat: '초등학교',
+        name: '대구동천초등학교',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 동천로 130',
+        desc: '칠곡3지구 동천동 중심에 위치한 초등학교입니다.',
+        lat: 35.9426,
+        lng: 128.5554
+      },
+      {
+        id: 'edu-2',
+        cat: 'edu',
+        subcat: '초등학교',
+        name: '대구태전초등학교',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 태전로 98',
+        desc: '칠곡1지구 태전역 인근에 위치한 초등학교입니다.',
+        lat: 35.9173,
+        lng: 128.5453
+      },
+      {
+        id: 'edu-3',
+        cat: 'edu',
+        subcat: '중학교',
+        name: '칠곡중학교',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 구암로 65',
+        desc: '칠곡운암역 인근에 자리한 중학교입니다.',
+        lat: 35.9361,
+        lng: 128.5518
+      },
+      {
+        id: 'edu-4',
+        cat: 'edu',
+        subcat: '고등학교',
+        name: '강북고등학교',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 팔거천동로 215',
+        desc: '팔거역 인근 칠곡3지구에 위치한 고등학교입니다.',
+        lat: 35.9462,
+        lng: 128.5608
+      },
+      {
+        id: 'edu-5',
+        cat: 'edu',
+        subcat: '고등학교',
+        name: '대구보건고등학교',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 태전로 141',
+        desc: '칠곡1지구 태전동에 위치한 고등학교입니다.',
+        lat: 35.9212,
+        lng: 128.5489
+      },
+      {
+        id: 'edu-6',
+        cat: 'edu',
+        subcat: '대학교',
+        name: '대구과학대학교',
+        area: '칠곡2지구 (태전동)',
+        address: '대구광역시 북구 영송로 47',
+        desc: '칠곡 지역에 위치한 전문대학 캠퍼스입니다.',
+        lat: 35.9288,
+        lng: 128.5452
+      },
+      {
+        id: 'edu-7',
+        cat: 'edu',
+        subcat: '대학교',
+        name: '대구보건대학교',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 영송로 15',
+        desc: '보건·의료 분야 특성화 교육을 운영하는 대학교입니다.',
+        lat: 35.9245,
+        lng: 128.5442
+      },
+
+      // ⑤ 휴일 · 응급 이용 (도서관 · 백화점 휴무 포함)
+      {
+        id: 'hol-1',
+        cat: 'hol',
+        subcat: '도서관',
+        name: '대구광역시 북구립 구수산도서관',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 대천로 21',
+        holiday: '매주 월요일 · 법정공휴일 휴관 (토·일요일 09:00~17:00 운영)',
+        desc: '자료실·열람실과 문화강좌를 운영하는 칠곡 대표 공립도서관입니다.',
+        lat: 35.9329,
+        lng: 128.5494
+      },
+      {
+        id: 'hol-2',
+        cat: 'hol',
+        subcat: '도서관',
+        name: '대구광역시 북구립 태전도서관',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 영송로 65',
+        holiday: '매주 월요일 · 법정공휴일 휴관 (토·일요일 09:00~17:00 운영)',
+        desc: '칠곡1지구 태전동 주민이 이용하기 좋은 구립 공공도서관입니다.',
+        lat: 35.9275,
+        lng: 128.5469
+      },
+      {
+        id: 'hol-3',
+        cat: 'hol',
+        subcat: '도서관',
+        name: '동천동·읍내동 공립 작은도서관 권역',
+        area: '칠곡2·3지구 (동천·읍내동)',
+        address: '대구광역시 북구 동천로·구암로 행정복지센터 내',
+        holiday: '토·일요일 및 법정공휴일 휴관 (평일 09:00~18:00)',
+        desc: '행정복지센터 내 생활밀착형 작은도서관으로 평일 도서 대출·열람이 가능합니다.',
+        lat: 35.9415,
+        lng: 128.5558
+      },
+      {
+        id: 'hol-4',
+        cat: 'hol',
+        subcat: '백화점·대형마트 휴무',
+        name: '홈플러스 대구칠곡점 휴무 안내',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 동천로 125',
+        holiday: '매월 둘째·넷째 주 의무휴업일 휴무 (방문 전 지점 휴무일 확인 권장)',
+        desc: '칠곡 중심권 대형마트로 주말·공휴일 장보기 전 의무휴업일 여부를 확인해 주세요.',
+        lat: 35.9398,
+        lng: 128.5536
+      },
+      {
+        id: 'hol-5',
+        cat: 'hol',
+        subcat: '백화점·대형마트 휴무',
+        name: '롯데백화점 대구점 · NC아울렛 엑스코점 휴무 안내',
+        area: '대구 북구권 백화점·아울렛',
+        address: '대구광역시 북구 태평로 161 / 엑스코로 10',
+        holiday: '월 1회 정기휴점(지점별 지정 월요일) 및 설·추석 당일 휴점',
+        desc: '일반 토·일요일 및 공휴일은 정상 영업하며, 월 1회 정기휴점일에만 문을 닫습니다.',
+        lat: 35.9198,
+        lng: 128.6064
+      },
+      {
+        id: 'hol-6',
+        cat: 'hol',
+        subcat: '휴일·야간진료',
+        name: '칠곡경북대학교병원 권역응급의료센터',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 호국로 807',
+        holiday: '연중무휴 24시간 응급진료 운영',
+        desc: '주말·공휴일·야간에도 24시간 응급진료가 가능한 권역응급의료센터입니다.',
+        lat: 35.9598,
+        lng: 128.5665
+      },
+      {
+        id: 'hol-7',
+        cat: 'hol',
+        subcat: '휴일·야간진료',
+        name: '대구가톨릭대학교 칠곡가톨릭병원 응급실',
+        area: '칠곡1지구 (관음동)',
+        address: '대구광역시 북구 칠곡중앙대로 540',
+        holiday: '연중무휴 24시간 응급실 운영',
+        desc: '칠곡1·2지구 생활권에서 주말·야간 급한 진료가 필요할 때 이용하는 응급실입니다.',
+        lat: 35.9367,
+        lng: 128.5558
+      },
+      {
+        id: 'hol-8',
+        cat: 'hol',
+        subcat: '휴일지킴이약국',
+        name: '칠곡운암역·구암로 휴일지킴이 약국권',
+        area: '칠곡2·3지구 (읍내동)',
+        address: '대구광역시 북구 구암로 59 일대',
+        holiday: '일요일·공휴일 당번약국 순환 운영 (129 또는 pharm114 확인)',
+        desc: '일요일·공휴일에도 당번 운영 약국이 교대로 문을 여는 중심 상가 약국권입니다.',
+        lat: 35.9347,
+        lng: 128.5536
+      },
+      {
+        id: 'hol-9',
+        cat: 'hol',
+        subcat: '휴일지킴이약국',
+        name: '칠곡경대병원 인근 휴일·야간 약국권',
+        area: '칠곡3지구 (학정동)',
+        address: '대구광역시 북구 호국로 807 일대',
+        holiday: '주말·공휴일 연장·당번 운영 약국 포함',
+        desc: '응급실 진료 후 처방 조제나 상비약 구매 시 이용하기 좋은 호국로 인근 약국권입니다.',
+        lat: 35.9582,
+        lng: 128.5656
+      },
+
+      // ⑥ 생활편의 시설
+      {
+        id: 'conv-1',
+        cat: 'conv',
+        subcat: '공중화장실',
+        name: '팔거천 수변공원 및 공중화장실',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 팔거천동로 일대',
+        desc: '팔거천 산책로 이용객을 위한 공중화장실과 쉼터가 조성된 생활편의 구간입니다.',
+        lat: 35.9434,
+        lng: 128.5582
+      },
+      {
+        id: 'conv-2',
+        cat: 'conv',
+        subcat: '공중화장실',
+        name: '동천역 · 팔거역 역사 내 개방 화장실',
+        area: '칠곡3지구 중심 (동천동)',
+        address: '대구광역시 북구 동천로 146 / 팔거천동로 204',
+        desc: '도시철도 3호선 운행 시간 중 누구나 무료로 이용 가능한 역사 개방 화장실입니다.',
+        lat: 35.9412,
+        lng: 128.5564
+      },
+      {
+        id: 'conv-3',
+        cat: 'conv',
+        subcat: '공중화장실',
+        name: '칠곡운암역 공영주차장·개방화장실 권역',
+        area: '칠곡2·3지구 (읍내동)',
+        address: '대구광역시 북구 구암로 59 일대',
+        desc: '대중교통 환승과 상가 이용 시 찾기 쉬운 개방화장실·편의시설 구역입니다.',
+        lat: 35.9344,
+        lng: 128.5535
+      },
+      {
+        id: 'conv-4',
+        cat: 'conv',
+        subcat: '행정복지센터·우체국',
+        name: '동천동 행정복지센터',
+        area: '칠곡3지구 (동천동)',
+        address: '대구광역시 북구 동천로 132',
+        holiday: '토·일요일 및 법정공휴일 휴무 (평일 09:00~18:00, 무인민원발급기 이용 가능)',
+        desc: '주민등록등본 발급, 복지 상담 등 민원 업무를 처리하는 동천동 행정복지센터입니다.',
+        lat: 35.9432,
+        lng: 128.5562
+      },
+      {
+        id: 'conv-5',
+        cat: 'conv',
+        subcat: '행정복지센터·우체국',
+        name: '읍내동 행정복지센터',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 칠곡중앙대로 525',
+        holiday: '토·일요일 및 법정공휴일 휴무 (평일 09:00~18:00)',
+        desc: '칠곡2지구 주민을 위한 각종 민원·행정 서비스를 제공하는 행정복지센터입니다.',
+        lat: 35.9355,
+        lng: 128.5548
+      },
+      {
+        id: 'conv-6',
+        cat: 'conv',
+        subcat: '행정복지센터·우체국',
+        name: '태전1동 행정복지센터',
+        area: '칠곡1지구 (태전동)',
+        address: '대구광역시 북구 학정로 240',
+        holiday: '토·일요일 및 법정공휴일 휴무 (평일 09:00~18:00)',
+        desc: '칠곡1지구 태전동 생활권의 주민 민원 및 복지 상담 거점입니다.',
+        lat: 35.9254,
+        lng: 128.5468
+      },
+      {
+        id: 'conv-7',
+        cat: 'conv',
+        subcat: '행정복지센터·우체국',
+        name: '대구칠곡우체국',
+        area: '칠곡2지구 (읍내동)',
+        address: '대구광역시 북구 동천로 105',
+        holiday: '토·일요일 및 법정공휴일 휴무 (평일 금융 09:00~16:30, 우편 09:00~18:00)',
+        desc: '우편·택배 접수와 우체국 금융 업무를 볼 수 있는 칠곡 대표 우체국입니다.',
+        lat: 35.9383,
+        lng: 128.5533
+      },
+      {
+        id: 'conv-8',
+        cat: 'conv',
+        subcat: '공원·산책',
+        name: '구암공원 (칠곡2지구 근린공원)',
+        area: '칠곡2지구 (구암동)',
+        address: '대구광역시 북구 구암동 일대',
+        desc: '벤치와 산책로가 잘 정비되어 어르신과 가족이 쉬어가기 좋은 근린공원입니다.',
+        lat: 35.9318,
+        lng: 128.5580
+      }
+    ];
+
+    const CAT_META = {
+      med: {
+        label: '① 병원 · 약국',
+        color: '#E95D88',
+        badgeClass: 'badge-med',
+        bannerClass: 'med',
+        subcats: ['전체', '종합병원·응급', '보건기관·의원권', '약국·문전약국권']
+      },
+      trans: {
+        label: '② 지하철 · 버스정류장',
+        color: '#2575D8',
+        badgeClass: 'badge-trans',
+        bannerClass: 'trans',
+        subcats: ['전체', '지하철역', '버스정류장']
+      },
+      shop: {
+        label: '③ 백화점 · 시장',
+        color: '#D4930A',
+        badgeClass: 'badge-shop',
+        bannerClass: 'shop',
+        subcats: ['전체', '전통시장', '백화점·쇼핑시설']
+      },
+      edu: {
+        label: '④ 학교',
+        color: '#7E57C2',
+        badgeClass: 'badge-edu',
+        bannerClass: 'edu',
+        subcats: ['전체', '초등학교', '중학교', '고등학교', '대학교']
+      },
+      hol: {
+        label: '⑤ 휴일 · 응급 이용',
+        color: '#E05A2B',
+        badgeClass: 'badge-hol',
+        bannerClass: 'hol',
+        subcats: ['전체', '도서관', '백화점·대형마트 휴무', '휴일·야간진료', '휴일지킴이약국']
+      },
+      conv: {
+        label: '⑥ 생활편의 시설',
+        color: '#1F8A70',
+        badgeClass: 'badge-conv',
+        bannerClass: 'conv',
+        subcats: ['전체', '공중화장실', '행정복지센터·우체국', '공원·산책']
+      }
+    };
+
+    let currentCat = 'med';
+    let currentSubcat = '전체';
+    let currentMapFilter = 'all';
+    let highlightedId = null;
+
+    let map;
+    let markerLayer;
+    const markerById = {};
+
+    function getNaverMapUrl(name) {
+      return 'https://map.naver.com/p/search/' + encodeURIComponent(name);
+    }
+
+    function createColoredMarkerIcon(color) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44">
+          <path d="M17 1C8.7 1 2 7.7 2 16c0 11.2 15 26.5 15 26.5S32 27.2 32 16C32 7.7 25.3 1 17 1z"
+                fill="${color}" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="17" cy="16" r="6" fill="#FFFFFF"/>
+        </svg>`;
+      return L.divIcon({
+        className: 'custom-pin-icon',
+        html: svg,
+        iconSize: [34, 44],
+        iconAnchor: [17, 42],
+        popupAnchor: [0, -38]
+      });
+    }
+
+    function initMap() {
+      map = L.map('chilgok-map', {
+        center: [35.9385, 128.5555],
+        zoom: 13,
+        minZoom: 11,
+        maxZoom: 18
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      const line3Coords = [
+        [35.9577, 128.5655],
+        [35.9498, 128.5625],
+        [35.9448, 128.5588],
+        [35.9412, 128.5564],
+        [35.9344, 128.5535],
+        [35.9255, 128.5532],
+        [35.9182, 128.5466]
+      ];
+      L.polyline(line3Coords, {
+        color: '#2575D8',
+        weight: 5,
+        opacity: 0.8,
+        dashArray: '8, 6'
+      }).addTo(map).bindTooltip('대구 도시철도 3호선 칠곡 구간', { sticky: true });
+
+      markerLayer = L.layerGroup().addTo(map);
+      refreshMapMarkers();
+    }
+
+    function refreshMapMarkers() {
+      if (!markerLayer) return;
+      markerLayer.clearLayers();
+      Object.keys(markerById).forEach(k => delete markerById[k]);
+
+      const filtered = PLACES.filter(p => currentMapFilter === 'all' || p.cat === currentMapFilter);
+
+      filtered.forEach(place => {
+        const meta = CAT_META[place.cat];
+        const marker = L.marker([place.lat, place.lng], {
+          icon: createColoredMarkerIcon(meta.color)
+        });
+
+        const holidayLine = place.holiday ? `<br/><strong>🗓️ ${escapeHtml(place.holiday)}</strong>` : '';
+        const deptLine = place.departments ? `<br/>🩺 ${escapeHtml(place.departments)}` : '';
+        const hoursLine = place.hours ? `<br/>⏰ ${escapeHtml(place.hours)}` : '';
+        const popupHtml = `
+          <div class="popup-title">${escapeHtml(place.name)}</div>
+          <div class="popup-sub">${escapeHtml(place.subcat)} · ${escapeHtml(place.area)}<br/>${escapeHtml(place.address)}${deptLine}${hoursLine}${holidayLine}</div>
+          <a class="popup-link" href="${getNaverMapUrl(place.name)}" target="_blank" rel="noopener noreferrer">
+            전화·진료시간·길찾기 확인
+          </a>
+        `;
+
+        marker.bindPopup(popupHtml);
+        marker.on('click', () => {
+          highlightedId = place.id;
+          if (currentCat !== place.cat) {
+            currentCat = place.cat;
+            currentSubcat = '전체';
+            syncCategoryButtons();
+            renderSubcatTabs();
+          }
+          renderPlaces();
+        });
+
+        marker.addTo(markerLayer);
+        markerById[place.id] = marker;
+      });
+    }
+
+    function setMapFilter(filterKey, btnEl) {
+      currentMapFilter = filterKey;
+      document.querySelectorAll('.map-filter-chip').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      refreshMapMarkers();
+    }
+
+    function selectCategory(catKey, scrollToDetail = false) {
+      currentCat = catKey;
+      currentSubcat = '전체';
+      highlightedId = null;
+
+      syncCategoryButtons();
+      renderSubcatTabs();
+      renderPlaces();
+
+      currentMapFilter = catKey;
+      document.querySelectorAll('.map-filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mapfilter === catKey);
+      });
+      refreshMapMarkers();
+
+      if (scrollToDetail) {
+        document.getElementById('detailSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function syncCategoryButtons() {
+      ['med', 'trans', 'shop', 'edu', 'hol', 'conv'].forEach(key => {
+        const el = document.getElementById('catBtn-' + key);
+        if (el) el.classList.toggle('selected', key === currentCat);
+      });
+
+      const meta = CAT_META[currentCat];
+      const banner = document.getElementById('detailBanner');
+      banner.className = 'detail-banner ' + meta.bannerClass;
+      document.getElementById('detailTitle').textContent = meta.label + ' 안내';
+
+      const holBox = document.getElementById('holidayGuideBox');
+      if (holBox) {
+        holBox.style.display = currentCat === 'hol' ? 'block' : 'none';
+      }
+
+      const medBox = document.getElementById('medGuideBox');
+      if (medBox) {
+        medBox.style.display = currentCat === 'med' ? 'block' : 'none';
+      }
+    }
+
+    function renderSubcatTabs() {
+      const meta = CAT_META[currentCat];
+      const tabsWrap = document.getElementById('subcatTabs');
+      tabsWrap.innerHTML = '';
+
+      meta.subcats.forEach(sub => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'subcat-btn' + (currentSubcat === sub ? ' active' : '');
+        btn.textContent = sub;
+        btn.onclick = () => {
+          currentSubcat = sub;
+          renderSubcatTabs();
+          renderPlaces();
+        };
+        tabsWrap.appendChild(btn);
+      });
+    }
+
+    function renderPlaces() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const meta = CAT_META[currentCat];
+
+      const list = PLACES.filter(item => {
+        if (item.cat !== currentCat) return false;
+        if (currentSubcat !== '전체' && item.subcat !== currentSubcat) return false;
+        if (!query) return true;
+        return (
+          item.name.toLowerCase().includes(query) ||
+          item.address.toLowerCase().includes(query) ||
+          item.area.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query) ||
+          item.subcat.toLowerCase().includes(query) ||
+          (item.departments && item.departments.toLowerCase().includes(query)) ||
+          (item.hours && item.hours.toLowerCase().includes(query)) ||
+          (item.nearbyStation && item.nearbyStation.toLowerCase().includes(query)) ||
+          (item.holiday && item.holiday.toLowerCase().includes(query))
+        );
+      });
+
+      document.getElementById('detailCount').textContent = `총 ${list.length}곳`;
+
+      const container = document.getElementById('placeList');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            검색 조건에 맞는 시설이 없습니다.<br/>
+            검색어를 지우거나 다른 구분을 눌러보세요.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(place => {
+        const isHi = place.id === highlightedId ? ' highlighted' : '';
+        const holidayBlock = place.holiday
+          ? `<p class="place-holiday-tag">🗓️ ${escapeHtml(place.holiday)}</p>`
+          : '';
+        const medMetaRows = [];
+        if (place.departments) {
+          medMetaRows.push(`<div class="place-meta-row"><span class="place-meta-label">🩺 진료·취급:</span><span>${escapeHtml(place.departments)}</span></div>`);
+        }
+        if (place.hours) {
+          medMetaRows.push(`<div class="place-meta-row"><span class="place-meta-label">⏰ 운영시간:</span><span>${escapeHtml(place.hours)}</span></div>`);
+        }
+        if (place.nearbyStation) {
+          medMetaRows.push(`<div class="place-meta-row"><span class="place-meta-label">🚇 교통·역세권:</span><span>${escapeHtml(place.nearbyStation)}</span></div>`);
+        }
+        const medMetaBlock = medMetaRows.length > 0
+          ? `<div class="place-meta-list">${medMetaRows.join('')}</div>`
+          : '';
+        const naverLabel = place.cat === 'med'
+          ? '전화·진료시간·길찾기 상세 확인'
+          : '네이버 지도에서 위치 확인';
+        return `
+          <article class="place-card${isHi}" id="card-${place.id}">
+            <div>
+              <span class="place-badge ${meta.badgeClass}">${escapeHtml(place.subcat)} · ${escapeHtml(place.area)}</span>
+              <h4 class="place-name">${escapeHtml(place.name)}</h4>
+              <p class="place-addr">📍 ${escapeHtml(place.address)}</p>
+              ${medMetaBlock}
+              ${holidayBlock}
+              <p class="place-desc">${escapeHtml(place.desc)}</p>
+            </div>
+            <div class="place-actions">
+              <button type="button" class="btn-map-focus" onclick="focusPlaceOnMap('${place.id}')">
+                지도에서 보기
+              </button>
+              <a class="btn-naver" href="${getNaverMapUrl(place.name)}" target="_blank" rel="noopener noreferrer">
+                ${naverLabel}
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function focusPlaceOnMap(placeId) {
+      const place = PLACES.find(p => p.id === placeId);
+      if (!place) return;
+      highlightedId = placeId;
+
+      if (currentMapFilter !== 'all' && currentMapFilter !== place.cat) {
+        currentMapFilter = 'all';
+        document.querySelectorAll('.map-filter-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mapfilter === 'all');
+        });
+        refreshMapMarkers();
+      }
+
+      renderPlaces();
+      document.getElementById('mapSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      setTimeout(() => {
+        map.setView([place.lat, place.lng], 16, { animate: true });
+        if (markerById[placeId]) {
+          markerById[placeId].openPopup();
+        }
+      }, 250);
+    }
+
+    function setFontScale(scale, btnEl) {
+      document.documentElement.style.setProperty('--font-scale', scale);
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      if (map) {
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    }
+
+    function resetToHome() {
+      document.getElementById('searchInput').value = '';
+      selectCategory('med', false);
+      currentMapFilter = 'all';
+      document.querySelectorAll('.map-filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mapfilter === 'all');
+      });
+      refreshMapMarkers();
+      if (map) {
+        map.setView([35.9385, 128.5555], 13, { animate: true });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      syncCategoryButtons();
+      renderSubcatTabs();
+      renderPlaces();
+    });
+  </script>
+</body>
+</html>
